@@ -19,8 +19,34 @@ export function calculateOrder(order: Order) {
   return { subtotal, deliveryCost, urgentFee, total };
 }
 
+// Валидация заказа во время выполнения
+export function validateOrder(order: Order): string | null {
+  const titleOk = order.title.trim().length > 0;
+  if (!titleOk) {
+    return "название не должно быть пустым";
+  }
+
+  const priceOk = Number.isFinite(order.price) && order.price >= 0;
+  if (!priceOk) {
+    return "цена должна быть неотрицательным конечным числом";
+  }
+
+  const quantityOk = Number.isInteger(order.quantity) && order.quantity > 0;
+  if (!quantityOk) {
+    return "количество должно быть целым числом больше 0";
+  }
+
+  return null;
+}
+
 // Печать расчёта заказа
 export function printOrder(order: Order): void {
+  const error = validateOrder(order);
+  if (error) {
+    console.log(`Ошибка заказа «${order.title}»: ${error}`);
+    return;
+  }
+
   const { subtotal, deliveryCost, urgentFee, total } = calculateOrder(order);
   const line = `${order.title} | подытог: ${subtotal} | доставка: ${deliveryCost} | срочность: ${urgentFee} | итого: ${total}`;
   console.log(line);
@@ -43,6 +69,25 @@ const tshirt: Order = {
   urgent: true,
 };
 
+// --- Проверочные сценарии (продвинутая часть) ---
+const icon: Order = {
+  title: "Значок",
+  price: 150,
+  quantity: 0,
+  delivery: "pickup",
+  urgent: false,
+};
+
+const poster: Order = {
+  title: "Плакат",
+  price: -100,
+  quantity: 1,
+  delivery: "courier",
+  urgent: false,
+};
+
 // Печать в указанном порядке
 printOrder(stickers);
 printOrder(tshirt);
+printOrder(icon);
+printOrder(poster);
